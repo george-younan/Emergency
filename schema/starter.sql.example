@@ -1,0 +1,12 @@
+-- Run once as a MySQL admin:  mysql -u root -p < schema/starter.sql
+CREATE DATABASE IF NOT EXISTS hospital
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+
+CREATE USER IF NOT EXISTS 'hospital_user'@'localhost' IDENTIFIED BY 'pick-a-password';
+CREATE USER IF NOT EXISTS 'hospital_user'@'127.0.0.1' IDENTIFIED BY 'pick-a-password';
+ALTER USER 'hospital_user'@'localhost' IDENTIFIED BY 'pick-a-password';
+ALTER USER 'hospital_user'@'127.0.0.1' IDENTIFIED BY 'pick-a-password';
+
+GRANT ALL PRIVILEGES ON hospital.* TO 'hospital_user'@'localhost';
+GRANT ALL PRIVILEGES ON hospital.* TO 'hospital_user'@'127.0.0.1';
+FLUSH PRIVILEGES;

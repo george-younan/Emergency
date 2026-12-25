@@ -1,0 +1,4 @@
+.venv
+.streamlit/secrets.toml
+schema/starter.sql
+schema/hospital_schema.sql
