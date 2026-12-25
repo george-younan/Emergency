@@ -81,24 +81,31 @@ cp .streamlit/secrets.toml.example .streamlit/secrets.toml
 
 Then edit both copies:
 
-- In `schema/starter.sql`, replace every `pick-a-password` with one password of your choice.
+- In `schema/starter.sql`, replace every `pick-a-password` with one password of your choice. Use at least 8 characters with upper and lower case letters, a number and a symbol, or MySQL may reject it.
 - In `.streamlit/secrets.toml`, set `password` to that same password, and set `admin_password`.
 
 Git ignores both files. Do not commit them or include them in a zip.
 
 ## 4. Create the database
 
-### Windows and macOS
+### Windows (PowerShell)
 
-```bash
-mysql -u root -p -e "source schema/starter.sql"
+```powershell
+Get-Content schema/starter.sql | mysql -u root -p
 python scripts/apply.py
 ```
 
-### Linux
+### macOS and Linux
 
 ```bash
-sudo mysql -e "source schema/starter.sql"
+mysql -u root -p < schema/starter.sql
+python scripts/apply.py
+```
+
+### Ubuntu, if root has no password login
+
+```bash
+sudo mysql < schema/starter.sql
 python scripts/apply.py --user dev_admin
 ```
 
@@ -134,6 +141,7 @@ To replace only the data, run `python scripts/seed.py --reset`.
 
 | Problem | Fix |
 | --- | --- |
+| `ERROR 1819` password policy | Choose a stronger password in both files, then run `starter.sql` again. |
 | `mysql` is not recognized | Add MySQL's `bin` folder to your PATH. |
 | `Access denied for user 'hospital_user'` | Make the passwords in `starter.sql` and `secrets.toml` match, then run `starter.sql` again. |
 | `Access denied for user 'root'` on Linux | Use `--user dev_admin`. |
