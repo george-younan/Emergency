@@ -1,4 +1,8 @@
+# Python-generated stuff
 .venv
+__pycache__
+
+# Secrets
 .streamlit/secrets.toml
 schema/starter.sql
 schema/hospital_schema.sql
