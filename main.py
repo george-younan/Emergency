@@ -10,18 +10,18 @@ st.set_page_config(page_title="Hospital", page_icon="🏥", layout="wide")
 
 
 def check_login(username, password):
-    """Return the user's role, or None."""
+    """Return (role, user_id), or None. The master admin has no user_id."""
     master = st.secrets.get("auth", {}).get("admin_password")
     if username == "admin" and master and hmac.compare_digest(password.encode(), master.encode()):
-        return "Admin"
-    rows, _ = db.run("SELECT password_hash, role FROM UserAccount WHERE username = %s", [username])
+        return "Admin", None
+    rows, _ = db.run("SELECT user_id, password_hash, role FROM UserAccount WHERE username = %s", [username])
     if not rows:
         return None
     try:
         PasswordHasher().verify(rows[0]["password_hash"], password)
     except (Argon2Error, InvalidHashError):
         return None
-    return rows[0]["role"]
+    return rows[0]["role"], rows[0]["user_id"]
 
 
 def login():
@@ -30,29 +30,35 @@ def login():
         username = st.text_input("Username")
         password = st.text_input("Password", type="password")
         if st.form_submit_button("Log in"):
-            role = check_login(username, password)
-            if role:
-                st.session_state.role = role
+            account = check_login(username, password)
+            if account:
+                st.session_state.role, st.session_state.user_id = account
                 st.rerun()
             st.error("Wrong username or password.")
 
 
+def page(file, title):
+    return st.Page(f"pages/{file}.py", title=title)
+
+
 role = st.session_state.get("role")
 if not role:
-    login()
+    st.navigation([st.Page(login, title="Log in")], position="hidden").run()
     st.stop()
 
 if st.sidebar.button("Log out"):
     st.session_state.clear()
     st.rerun()
 
-if role != "Admin":
-    st.info(f"The {role} view isn't built yet.")
-    st.stop()
-
-st.navigation([
-    st.Page("pages/1_Dashboard.py", title="Dashboard"),
-    st.Page("pages/3_Table_Browser.py", title="Tables"),
-    st.Page("pages/10_Admin.py", title="Accounts"),
-    st.Page("pages/2_SQL_Console.py", title="SQL console"),
-]).run()
+menus = {
+    "Admin": [page("1_Dashboard", "Dashboard"), page("4_Patients", "Patients"),
+              page("5_Appointments", "Appointments"), page("6_Admissions_Rooms", "Admissions and rooms"),
+              page("7_Operations", "Operations"), page("8_Prescriptions", "Prescriptions"),
+              page("9_Billing", "Billing"), page("11_Staff", "Staff"),
+              page("12_Contact_Requests", "Contact requests"), page("3_Table_Browser", "Tables"),
+              page("10_Admin", "Accounts"), page("2_SQL_Console", "SQL console")],
+    "Doctor": [page("13_Doctor_View", "My work")],
+    "Nurse": [page("14_Nurse_View", "My work")],
+    "Patient": [page("15_Patient_View", "My records")],
+}
+st.navigation(menus[role]).run()
